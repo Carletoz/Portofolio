@@ -1,13 +1,198 @@
 @import "tailwindcss";
 
-@theme {
-  --color-primary: #00f0ff;
-  --color-secondary: #7c3aed;
-  --color-dark: #0f172a;
-  --font-sans: Inter, sans-serif;
+/* `static` is REQUIRED — see Decision D1. Without it Tailwind omits unused
+   theme vars from :root, and every var(--color-*) inside an @utility body
+   silently resolves to nothing → invisible gradient text. */
+@theme static {
+  /* ── Brand ──────────────────────────────────────────────────── */
+  --color-primary:        #00f0ff;   /* 14.32:1 on surface-0 */
+  --color-primary-soft:   #5cf7ff;
+  --color-primary-deep:   #00b8c4;
+
+  --color-secondary:      #a78bfa;   /*  7.41:1 — TEXT-SAFE default */
+  --color-secondary-mid:  #8b5cf6;   /*  4.76:1 — borders, large text */
+  --color-secondary-deep: #7c3aed;   /*  3.54:1 — FILL ONLY, never text */
+
+  /* ── Surface elevation ramp ─────────────────────────────────── */
+  --color-surface-0: #020617;   /* page base */
+  --color-surface-1: #070b1f;   /* alternating band */
+  --color-surface-2: #0c1228;   /* default card */
+  --color-surface-3: #131a35;   /* raised / hover / input */
+
+  /* ── Ink ────────────────────────────────────────────────────── */
+  --color-ink:        #ffffff;  /* 20.17:1 */
+  --color-ink-muted:  #94a3b8;  /*  7.87:1 — body copy */
+  --color-ink-subtle: #7d8da5;  /*  5.98:1 — replaces slate-500 AND slate-600 */
+  --color-hairline:   #475569;  /* borders only — exempt from AA */
+
+  /* ── Feedback ───────────────────────────────────────────────── */
+  --color-danger: #f87171;      /* replaces raw red-400 in Contact */
+
+  /* ── Type ───────────────────────────────────────────────────── */
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system,
+               "Segoe UI", sans-serif;
+
+  --text-display: clamp(2.75rem, 1.6rem + 5.6vw, 6rem);
+  --text-display--line-height: 0.95;
+  --text-display--letter-spacing: -0.035em;
+  --text-display--font-weight: 800;
+
+  --text-h2: clamp(2rem, 1.3rem + 3vw, 3.5rem);
+  --text-h2--line-height: 1.05;
+  --text-h2--letter-spacing: -0.025em;
+  --text-h2--font-weight: 700;
+
+  --text-h3: clamp(1.25rem, 1.1rem + 0.8vw, 1.5rem);
+  --text-h3--line-height: 1.25;
+  --text-h3--letter-spacing: -0.015em;
+  --text-h3--font-weight: 600;
+
+  --text-body: 1rem;
+  --text-body--line-height: 1.7;
+
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1;
+  --text-eyebrow--letter-spacing: 0.18em;
+  --text-eyebrow--font-weight: 600;
+
+  /* ── Radii ──────────────────────────────────────────────────── */
+  --radius-card:  1.25rem;
+  --radius-panel: 1.75rem;
+
+  /* ── Elevation + glow (literal rgb, not var() — see Decision D1) ─ */
+  --shadow-elevated:       0 18px 48px -24px rgb(2 6 23 / 0.90),
+                           0 2px 8px -4px rgb(2 6 23 / 0.70);
+  --shadow-glow-primary:   0 0 0 1px rgb(0 240 255 / 0.18),
+                           0 12px 48px -12px rgb(0 240 255 / 0.35);
+  --shadow-glow-secondary: 0 0 0 1px rgb(167 139 250 / 0.18),
+                           0 12px 48px -12px rgb(124 58 237 / 0.40);
+
+  /* ── Easing ─────────────────────────────────────────────────── */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ── Ambient animation. Easing written LITERALLY on purpose. ─── */
+  --animate-aurora-a: aurora-a 24s cubic-bezier(0.4,0,0.2,1) infinite alternate;
+  --animate-aurora-b: aurora-b 28s cubic-bezier(0.4,0,0.2,1) infinite alternate;
+  --animate-aurora-c: aurora-c 32s cubic-bezier(0.4,0,0.2,1) infinite alternate;
+
+  @keyframes aurora-a {
+    0%   { transform: translate3d(0,0,0) scale(1); }
+    100% { transform: translate3d(6%, 8%, 0) scale(1.18); }
+  }
+  @keyframes aurora-b {
+    0%   { transform: translate3d(0,0,0) scale(1.10); }
+    100% { transform: translate3d(-8%, -6%, 0) scale(0.92); }
+  }
+  @keyframes aurora-c {
+    0%   { transform: translate3d(0,0,0) scale(0.95); }
+    100% { transform: translate3d(5%, -9%, 0) scale(1.12); }
+  }
 }
 
-/* Custom Utilities if needed later, but standardized in v4 */
-body {
-  @apply bg-slate-950 text-white font-sans;
+/* ── Base ─────────────────────────────────────────────────────── */
+@layer base {
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--color-surface-0);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--color-primary) 30%, transparent);
+    color: var(--color-primary);
+  }
+
+  h1, h2, h3 { text-wrap: balance; }
+  p          { text-wrap: pretty; }
+}
+
+/* ── Utilities ────────────────────────────────────────────────── */
+@utility text-gradient {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-primary)      0%,
+    var(--color-primary-soft) 22%,
+    var(--color-secondary)    62%,
+    var(--color-ink)         100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* Single shared focus affordance for EVERY interactive.
+   `outline` (not `ring`) — Decision D3. */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Static 1px gradient border via mask. Hero panel + Contact form ONLY. */
+@utility gradient-hairline {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      140deg,
+      color-mix(in oklab, var(--color-primary) 55%, transparent) 0%,
+      transparent 42%,
+      color-mix(in oklab, var(--color-secondary-deep) 45%, transparent) 100%
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box,
+                  linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box,
+                  linear-gradient(#000 0 0);
+            mask-composite: exclude;
+  }
+}
+
+/* Cursor spotlight. Consumed ONLY via <Card variant="spotlight">. */
+@utility spotlight {
+  position: relative;
+  isolation: isolate;
+
+  @media (hover: hover) and (pointer: fine) {
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;              /* above card bg, below card content */
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 220ms cubic-bezier(0.4, 0, 0.2, 1);
+      background: radial-gradient(
+        420px circle at var(--mx, 50%) var(--my, 50%),
+        color-mix(in oklab, var(--color-primary) 14%, transparent) 0%,
+        transparent 68%
+      );
+    }
+    &:hover::before,
+    &:focus-within::before { opacity: 1; }
+  }
+}
+
+/* ── Reduced-motion backstop. UNLAYERED + LAST → wins the cascade. ─ */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
 }
